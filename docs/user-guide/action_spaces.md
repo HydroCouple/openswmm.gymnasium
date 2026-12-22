@@ -56,6 +56,12 @@ Applied **every step** via the appropriate engine setter.
     `[OPTIONS] HEAT_TRANSPORT YES`; bounds default to and may not exceed the
     engine's own `[-50, 100]` refusal range. **Open-loop**: the C API has no
     temperature getter, so the agent cannot observe what it is acting on.
+* - {py:class}`~openswmm_gymnasium.spaces.runtime.SurfaceRainfall`
+  - `Box([0, max_rate]^n)`, m/s
+  - `Surface2D.force_rainfall_bulk` — rainfall of chosen 2D cells, replaced
+    every step in one call; other cells keep their gages. For storm scenarios
+    rather than control. Observe it with the cell field
+    `surface2d.get_rainfall`. Needs an active 2D surface.
 ```
 
 ### Any writable field: `FieldSetpoint`
@@ -170,6 +176,11 @@ Applied **once per episode**, between
     extracts age-volume; the engine clamps the *result* at zero, not the
     input), so neither bound is floored at zero and `low` has no default.
     Requires `[OPTIONS] WATER_AGE YES`.
+* - {py:class}`~openswmm_gymnasium.spaces.design.RegionRainfallFactor`
+  - `Box([low, high]^n)`, `low >= 0`
+  - `Surface2D.rainfall_tags[...]` — factor on the gage rainfall of each
+    `[2D_RAINFALL]` region; the region keeps its gage. A tag without a row is
+    refused at `bind`.
 ```
 
 `StorageVolume`, `LIDPlacement`, and `RDIIUnitHydrograph` size the assets
@@ -186,7 +197,7 @@ subcatchments should not already carry an LID usage for the chosen control.
 
 ### Process-configuration factories
 
-The last three factories differ in kind from the rest of the table. They do
+`ReactionCoefficientValue`, `HeatSourceTemperature` and `WaterAgeSourceAge` differ in kind from the rest of the table. They do
 not resize an asset; they set the **boundary conditions and rate constants of
 a transport process**, which makes them calibration / inverse-problem handles
 at least as much as CIP levers.

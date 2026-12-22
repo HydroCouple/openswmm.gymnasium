@@ -53,7 +53,7 @@ parameter schemas:
 from openswmm_gymnasium.spec import get_kind, list_kinds
 
 [k.kind for k in list_kinds("runtime_factory")]
-# ['field_setpoint', 'heat_source_temperature_setpoint', 'node_lateral_inflow', 'orifice_setting']
+# ['field_setpoint', 'heat_source_temperature_setpoint', 'node_lateral_inflow', 'orifice_setting', 'surface_rainfall']
 get_kind("runtime_factory", "field_setpoint").params_model.model_json_schema()
 ```
 

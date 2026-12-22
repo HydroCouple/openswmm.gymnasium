@@ -55,6 +55,7 @@ from openswmm_gymnasium.spaces.design import (
     NodeMaxDepth,
     RDIIUnitHydrograph,
     ReactionCoefficientValue,
+    RegionRainfallFactor,
     StorageVolume,
     SubcatchGWOutflowCoeff,
     WaterAgeSourceAge,
@@ -65,6 +66,7 @@ from openswmm_gymnasium.spaces.runtime import (
     HeatSourceTemperatureSetpoint,
     NodeLateralInflow,
     OrificeSetting,
+    SurfaceRainfall,
 )
 from openswmm_gymnasium.spaces.schedule import SchedulePolicySpace
 
@@ -73,6 +75,7 @@ __all__ = [
     "NodeLateralInflow",
     "HeatSourceTemperatureSetpoint",
     "FieldSetpoint",
+    "SurfaceRainfall",
     "DesignActionFactory",
     "FieldChoice",
     "FieldDesign",
@@ -87,6 +90,7 @@ __all__ = [
     "ReactionCoefficientValue",
     "HeatSourceTemperature",
     "WaterAgeSourceAge",
+    "RegionRainfallFactor",
     "MarketPolicySpace",
     "PolicyParam",
     "SchedulePolicySpace",

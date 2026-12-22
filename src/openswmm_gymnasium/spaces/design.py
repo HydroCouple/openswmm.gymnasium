@@ -1462,3 +1462,76 @@ class FieldChoice(FieldDesign):
 
     def apply(self, adapter: SolverAdapter, value: np.ndarray) -> None:
         super().apply(adapter, self.chosen(value))
+
+
+class RegionRainfallFactor:
+    """Factor on the gage rainfall of each C{[2D_RAINFALL]} region.
+
+    Writes the factor of existing region rows (C{surface2d.rainfall_tags}) and
+    keeps each region's gage, for calibrating or perturbing rain by region.
+
+    @ivar name: Action-space key, default C{"region_rainfall_factor"}.
+    """
+
+    #: Catalog paths this component needs from the engine (see require_for).
+    requires: tuple[str, ...] = ("surface2d.rainfall_tags",)
+
+    def __init__(
+        self,
+        tags: Sequence[str],
+        low: float,
+        high: float,
+        name: str = "region_rainfall_factor",
+    ) -> None:
+        """
+        @param tags: Region tags that have a C{[2D_RAINFALL]} row.
+        @type tags: sequence of str
+        @param low: Lower bound of the factor, not negative.
+        @type low: float
+        @param high: Upper bound of the factor.
+        @type high: float
+        @param name: Action-space key.
+        @type name: str
+        @raise ValueError: If C{tags} is empty, C{low < 0} or C{high <= low}.
+        """
+        if not tags:
+            raise ValueError("RegionRainfallFactor requires at least one tag")
+        self._tags = [str(t) for t in tags]
+        self._low = float(low)
+        self._high = float(high)
+        if self._low < 0.0:
+            raise ValueError("a rainfall factor cannot be negative")
+        self.name = name
+        self._bound = False
+        self._box = _make_box(self._low, self._high, len(self._tags))
+
+    @property
+    def space(self) -> spaces.Box:
+        return self._box
+
+    def bind(self, adapter: SolverAdapter) -> None:
+        """Verify every tag has a region row.
+
+        @raise RuntimeError: If the engine build has no 2D module.
+        @raise ValueError: If a tag has no C{[2D_RAINFALL]} row.
+        """
+        # The surface is not active until initialize, so only the build tier applies here.
+        try:
+            known = list(adapter.solver.surface2d.rainfall_tags)
+        except ImportError as exc:
+            raise RuntimeError("This openswmm.engine build has no 2D module.") from exc
+        unknown = [t for t in self._tags if t not in known]
+        if unknown:
+            raise ValueError(
+                f"RegionRainfallFactor: no [2D_RAINFALL] row for {unknown!r}. "
+                f"Regions: {sorted(known)!r}"
+            )
+        self._bound = True
+
+    def apply(self, adapter: SolverAdapter, value: np.ndarray) -> None:
+        if not self._bound:
+            raise RuntimeError("RegionRainfallFactor.bind() must be called before apply()")
+        clipped = np.clip(np.asarray(value, dtype=np.float64), self._low, self._high)
+        rows = adapter.solver.surface2d.rainfall_tags
+        for tag, v in zip(self._tags, clipped, strict=True):
+            rows[tag] = (rows[tag].gage, float(v))

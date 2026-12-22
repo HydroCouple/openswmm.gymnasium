@@ -35,6 +35,7 @@ EXPECTED_KINDS = {
         "node_lateral_inflow",
         "field_setpoint",
         "heat_source_temperature_setpoint",
+        "surface_rainfall",
     },
     "design_factory": {
         "field_design",
@@ -50,6 +51,7 @@ EXPECTED_KINDS = {
         "heat_source_temperature",
         "water_age_source_age",
         "reaction_coefficient_value",
+        "region_rainfall_factor",
     },
     "policy_factory": {"control_curve"},
     "wrapper": {

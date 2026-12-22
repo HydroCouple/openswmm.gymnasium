@@ -317,6 +317,19 @@ class HeatSourceTemperatureSetpointParams(_HeatSourceTempParams):
     name: str = "heat_source_temperature_setpoint"
 
 
+class SurfaceRainfallParams(_Params):
+    """Params for the C{surface_rainfall} runtime factory.
+
+    @ivar cells: Distinct 0-based 2D cell indices, one component each (required).
+    @ivar max_rate: Upper bound of the rainfall rate, m/s.
+    @ivar name: Action-space key for this factory.
+    """
+
+    cells: list[int] = Field(min_length=1)
+    max_rate: float = Field(gt=0)
+    name: str = "surface_rainfall"
+
+
 # -- design action factories -------------------------------------------------
 
 
@@ -635,6 +648,21 @@ class WaterAgeSourceAgeParams(_Params):
         return self
 
 
+class RegionRainfallFactorParams(_Params):
+    """Params for the C{region_rainfall_factor} design factory.
+
+    @ivar tags: Region tags with a C{[2D_RAINFALL]} row (required).
+    @ivar low: Lower bound of the factor.
+    @ivar high: Upper bound of the factor.
+    @ivar name: Action-space key for this factory.
+    """
+
+    tags: list[str] = Field(min_length=1)
+    low: float = Field(ge=0)
+    high: float
+    name: str = "region_rainfall_factor"
+
+
 # -- policy factories (searchable static control policies) --------------------
 
 
@@ -903,6 +931,14 @@ for _spec in [
         "there is no temperature observation counterpart in the C API, so "
         "this is an open-loop / feed-forward actuator.",
     ),
+    KindSpec(
+        "surface_rainfall",
+        "runtime_factory",
+        "openswmm_gymnasium.spaces.runtime:SurfaceRainfall",
+        SurfaceRainfallParams,
+        "Per-step rainfall rate (m/s) in [0,max_rate] on chosen 2D cells, for storm "
+        "scenarios. Requires an active 2D surface.",
+    ),
     # design factories (openswmm_gymnasium.spaces.design)
     KindSpec(
         "field_design",
@@ -1010,6 +1046,14 @@ for _spec in [
         "Design-time global source age (hours) per water-age pathway. "
         "Negative values are legal and meaningful (age-volume extraction) and "
         "are not clamped at zero. Requires [OPTIONS] WATER_AGE YES.",
+    ),
+    KindSpec(
+        "region_rainfall_factor",
+        "design_factory",
+        "openswmm_gymnasium.spaces.design:RegionRainfallFactor",
+        RegionRainfallFactorParams,
+        "Design-time factor on the gage rainfall of each [2D_RAINFALL] region; the "
+        "region's gage is kept.",
     ),
     # policy factories (openswmm_gymnasium.spaces.control_curve)
     KindSpec(

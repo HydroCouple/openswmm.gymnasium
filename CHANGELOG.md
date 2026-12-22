@@ -12,6 +12,14 @@ prediction bands and `decision_values` below. (`0.1.0.dev1` brought the study ma
 `apply_decisions` and `evaluate_decisions` that hydrocouple.platform and openswmm.mcp
 need.)
 
+### Added — 2D rainfall (HydroCouple/openswmm.engine#411)
+
+- **`surface_rainfall`** (`SurfaceRainfall`): a runtime factory that replaces the
+  rainfall of chosen 2D cells each step in one engine call, for storm scenarios.
+- **`region_rainfall_factor`** (`RegionRainfallFactor`): a design factory over the
+  factor of each `[2D_RAINFALL]` region. Both need an engine with those features; an
+  older one is refused with the missing name when an env that uses them is built.
+
 ### Added — experiments (ecosystem Phase 3)
 
 - **Latin hypercube and Sobol designs** (`algorithm="lhs"` or `"sobol"`, the new

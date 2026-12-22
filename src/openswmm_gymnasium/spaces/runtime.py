@@ -21,7 +21,7 @@ Each factory exposes a L{gymnasium.spaces.Box}-or-similar over a set of
 controllable elements and translates sampled values into persistent
 runtime overrides via the link C{target_setting} (or related) each step.
 
-Ships three actuators:
+Ships four actuators:
 
   - L{OrificeSetting} — per-link C{[0, 1]} control setting.
   - L{NodeLateralInflow} — per-node controllable lateral inflow.
@@ -30,6 +30,7 @@ Ships three actuators:
     effect on the next routing step), which is what makes a heat
     configuration call a legitimate runtime actuator rather than a
     pre-initialize-only edit.
+  - L{SurfaceRainfall} — per-cell 2D rainfall, for storm scenarios.
 
 B{No water-age runtime twin is shipped}, deliberately. Water-age source
 writes are live in exactly the same way, so one would be mechanically
@@ -56,6 +57,7 @@ from collections.abc import Sequence
 
 import numpy as np
 from gymnasium import spaces
+from openswmm.engine import ForcingPersist, SurfaceForcingMode
 
 from openswmm_gymnasium._engine import SolverAdapter, element_kind, field_entry, optional_module
 
@@ -475,3 +477,73 @@ class HeatSourceTemperatureSetpoint:
         sources = adapter.solver.heat.sources
         for source, v in zip(self._sources, clipped, strict=True):
             sources[source] = float(v)  # LIVE: takes effect on the next routing step
+
+
+class SurfaceRainfall:
+    """Box action over the rainfall of chosen 2D cells, in m/s.
+
+    Every env step replaces the rainfall of the listed cells with one
+    C{surface2d.force_rainfall_bulk} call, which a GPU backend syncs once
+    whatever the number of cells. The rate holds until the next step; cells not
+    listed keep their gages. Rain is not something an operator sets: use this
+    for storm scenarios (gridded or adversarial rain), not as a control.
+
+    B{Requires} an active 2D surface; L{bind} raises otherwise.
+
+    @ivar name: Action-space key, default C{"surface_rainfall"}.
+    """
+
+    #: Catalog paths this component needs from the engine (see require_for).
+    requires: tuple[str, ...] = ("surface2d.force_rainfall_bulk",)
+
+    def __init__(
+        self,
+        cells: Sequence[int],
+        max_rate: float,
+        name: str = "surface_rainfall",
+    ) -> None:
+        """
+        @param cells: 0-based 2D cell indices, one action component each.
+        @type cells: sequence of int
+        @param max_rate: Upper bound in m/s (100 mm/h is about C{2.78e-5}).
+        @type max_rate: float
+        @param name: Action-space key.
+        @type name: str
+        @raise ValueError: If C{cells} is empty, repeated or negative, or
+            C{max_rate} is not positive.
+        """
+        if not cells:
+            raise ValueError("SurfaceRainfall requires at least one cell")
+        self._cells = np.asarray(cells, dtype=np.int32)
+        if self._cells.min() < 0 or len(set(cells)) != len(cells):
+            raise ValueError("SurfaceRainfall cells must be distinct and not negative")
+        self._max_rate = float(max_rate)
+        if not (np.isfinite(self._max_rate) and self._max_rate > 0.0):
+            raise ValueError("max_rate must be positive")
+        self.name = name
+        self._bound = False
+
+    @property
+    def space(self) -> spaces.Box:
+        """Per-cell rainfall rate in C{[0, max_rate]} m/s."""
+        return spaces.Box(low=0.0, high=self._max_rate, shape=(len(self._cells),), dtype=np.float32)
+
+    def bind(self, adapter: SolverAdapter) -> None:
+        """Verify the 2D surface is active and holds every cell.
+
+        @raise RuntimeError: If the build has no 2D module or the model no active surface.
+        @raise ValueError: If a cell is not in the mesh.
+        """
+        n = int(optional_module(adapter, "surface2d").n_triangles)
+        if int(self._cells.max()) >= n:
+            raise ValueError(f"SurfaceRainfall: cell {int(self._cells.max())} is not in 0..{n - 1}")
+        self._bound = True
+
+    def apply(self, adapter: SolverAdapter, value: np.ndarray) -> None:
+        """Force the sampled rates until the next step."""
+        if not self._bound:
+            raise RuntimeError("SurfaceRainfall.bind() must be called before apply()")
+        rates = np.clip(np.asarray(value, dtype=np.float64), 0.0, self._max_rate)
+        adapter.solver.surface2d.force_rainfall_bulk(
+            rates, self._cells, mode=SurfaceForcingMode.OVERRIDE, persist=ForcingPersist.PERSIST
+        )
