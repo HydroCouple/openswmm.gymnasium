@@ -1,5 +1,5 @@
 {
-  "title": "OpenSWMM Gymnasium",
+  "title": "OpenSWMM Gymnasium: Reinforcement Learning Environments for Stormwater Infrastructure Planning and Real-Time Control",
   "upload_type": "software",
   "description": "<p>OpenSWMM Gymnasium, developed by HydroCouple (<a href=\"https://github.com/HydroCouple/openswmm.gymnasium\">github.com/HydroCouple/openswmm.gymnasium</a>), provides Farama Gymnasium environments for designing capital improvement plans and optimizing the real-time control of stormwater networks. Each environment runs a hydrologic and hydraulic simulation with the OpenSWMM Engine and supports several objectives at once.</p>",
   "creators": [

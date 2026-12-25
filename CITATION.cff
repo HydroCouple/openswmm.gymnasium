@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 type: software
-title: "OpenSWMM Gymnasium"
+title: "OpenSWMM Gymnasium: Reinforcement Learning Environments for Stormwater Infrastructure Planning and Real-Time Control"
 message: "If you use OpenSWMM Gymnasium, developed by HydroCouple, please cite the version you used as below."
 abstract: >-
   OpenSWMM Gymnasium, developed by HydroCouple, provides Farama Gymnasium
