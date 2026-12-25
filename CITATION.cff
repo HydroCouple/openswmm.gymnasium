@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+type: software
+title: "OpenSWMM Gymnasium"
+message: "If you use OpenSWMM Gymnasium, developed by HydroCouple, please cite the version you used as below."
+abstract: >-
+  OpenSWMM Gymnasium, developed by HydroCouple, provides Farama Gymnasium
+  environments for designing capital improvement plans and optimizing the
+  real-time control of stormwater networks. Each environment runs a hydrologic
+  and hydraulic simulation with the OpenSWMM Engine and supports several
+  objectives at once.
+authors:
+  - family-names: Buahin
+    given-names: Caleb
+    orcid: "https://orcid.org/0000-0002-9859-2264"
+version: "0.1.0.dev2"
+license: Apache-2.0
+repository-code: "https://github.com/HydroCouple/openswmm.gymnasium"
+url: "https://www.hydrocouple.org/openswmm.gymnasium/"
+keywords:
+  - stormwater
+  - urban drainage
+  - hydraulics
+  - SWMM
+  - reinforcement learning
+  - real-time control
+  - multi-objective optimization
