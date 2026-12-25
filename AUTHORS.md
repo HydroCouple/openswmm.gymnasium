@@ -2,9 +2,9 @@
 
 OpenSWMM Gymnasium is built on the [openswmm.engine](https://github.com/HydroCouple/openswmm.engine) Python API and the [Farama Gymnasium](https://gymnasium.farama.org/) reinforcement-learning framework by the contributors listed below.
 
-## Project Lead
+## Architect and Director
 
-- **Caleb Buahin** @cbuahin -- Project lead, architect, and primary developer of the OpenSWMM Gymnasium framework (environment design, action/observation spaces, multi-objective scoring, CIP + RTC integration).
+- **Caleb Buahin** @cbuahin -- Architect and primary developer of the OpenSWMM Gymnasium framework (environment design, action/observation spaces, multi-objective scoring, CIP + RTC integration).
 
 ## Contributors
 
